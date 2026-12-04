@@ -1,10 +1,6 @@
 spring:
   application:
     name: medical-record-service
-  config:
-    import:
-      - "optional:configserver:${CONFIG_SERVICE_URL:}"
-      - "vault:///secret/data/medical-record-service"
   profiles:
     active: ${SPRING_PROFILES_ACTIVE}
 
@@ -22,6 +18,14 @@ spring:
         directory-service:
           target: ${DIRECTORY_GRPC_TARGET:static://localhost:9096}
 
+---
+spring:
+  config:
+    activate:
+      on-profile: "!prod"
+    import:
+      - "optional:configserver:${CONFIG_SERVICE_URL:}"
+      - "vault:///secret/medical-record-service"
   cloud:
     vault:
       uri: ${VAULT_URI}
@@ -35,6 +39,38 @@ spring:
         enabled: true
         backend: secret
         backend-version: 2
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+    import:
+      - "optional:configserver:${CONFIG_SERVICE_URL:}"
+      - "vault:///secret/medical-record-service"
+  cloud:
+    vault:
+      enabled: true
+      uri: ${VAULT_ADDR}
+      authentication: KUBERNETES
+      fail-fast: true
+      kubernetes:
+        role: ${VAULT_ROLE}
+        kubernetes-path: kubernetes
+        service-account-token-file: ${VAULT_TOKEN_FILE}
+      ssl:
+        trust-store: file:${VAULT_CACERT}
+        trust-store-type: PEM
+        enabled-protocols:
+          - TLSv1.2
+          - TLSv1.3
+      kv:
+        enabled: true
+        backend: secret
+        backend-version: 2
+      session:
+        lifecycle:
+          enabled: true
 
 ---
 spring:

@@ -6,24 +6,7 @@ spring:
     web-application-type: reactive
     allow-bean-definition-overriding: true
 
-  config:
-    import:
-      - "optional:configserver:${CONFIG_SERVICE_URL:http://localhost:8899}"
-      - "vault:///secret/data/gateway-service"
-
   cloud:
-
-    vault:
-      uri: ${VAULT_URI}
-      authentication: APPROLE
-      app-role:
-        role-id: ${GATEWAY_VAULT_ROLE_ID}
-        secret-id: ${GATEWAY_VAULT_SECRET_ID}
-      kv:
-        enabled: true
-        backend: secret
-        backend-version: 2
-
     gateway:
       server:
         webflux:
@@ -49,7 +32,54 @@ spring:
               filters:
                 - RewritePath=/api/admin/audit/notification(?<segment>/?.*), /api/admin/audit$\{segment}
 
+---
+spring:
+  config:
+    activate:
+      on-profile: "!prod"
+    import:
+      - "optional:configserver:${CONFIG_SERVICE_URL:http://localhost:8899}"
+      - "vault:///secret/gateway-service"
+  cloud:
+    vault:
+      uri: ${VAULT_URI}
+      authentication: APPROLE
+      app-role:
+        role-id: ${GATEWAY_VAULT_ROLE_ID}
+        secret-id: ${GATEWAY_VAULT_SECRET_ID}
+      kv:
+        enabled: true
+        backend: secret
+        backend-version: 2
 
-
-
-
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+    import:
+      - "optional:configserver:${CONFIG_SERVICE_URL:http://localhost:8899}"
+      - "vault:///secret/gateway-service"
+  cloud:
+    vault:
+      enabled: true
+      uri: ${VAULT_ADDR}
+      authentication: KUBERNETES
+      fail-fast: true
+      kubernetes:
+        role: ${VAULT_ROLE}
+        kubernetes-path: kubernetes
+        service-account-token-file: ${VAULT_TOKEN_FILE}
+      ssl:
+        trust-store: file:${VAULT_CACERT}
+        trust-store-type: PEM
+        enabled-protocols:
+          - TLSv1.2
+          - TLSv1.3
+      kv:
+        enabled: true
+        backend: secret
+        backend-version: 2
+      session:
+        lifecycle:
+          enabled: true

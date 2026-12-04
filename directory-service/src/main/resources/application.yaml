@@ -12,11 +12,14 @@ spring:
     server:
       port: ${DIRECTORY_GRPC_PORT:9096}
 
+---
+spring:
   config:
+    activate:
+      on-profile: "!prod"
     import:
       - "optional:configserver:${CONFIG_SERVICE_URL:http://localhost:8899}"
-      - "optional:vault:///secret/data/directory-service"
-
+      - "optional:vault:///secret/directory-service"
   cloud:
     vault:
       uri: ${VAULT_URI:http://localhost:8200}
@@ -30,3 +33,35 @@ spring:
         enabled: true
         backend: secret
         backend-version: 2
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+    import:
+      - "optional:configserver:${CONFIG_SERVICE_URL:http://localhost:8899}"
+      - "vault:///secret/directory-service"
+  cloud:
+    vault:
+      enabled: true
+      uri: ${VAULT_ADDR}
+      authentication: KUBERNETES
+      fail-fast: true
+      kubernetes:
+        role: ${VAULT_ROLE}
+        kubernetes-path: kubernetes
+        service-account-token-file: ${VAULT_TOKEN_FILE}
+      ssl:
+        trust-store: file:${VAULT_CACERT}
+        trust-store-type: PEM
+        enabled-protocols:
+          - TLSv1.2
+          - TLSv1.3
+      kv:
+        enabled: true
+        backend: secret
+        backend-version: 2
+      session:
+        lifecycle:
+          enabled: true
