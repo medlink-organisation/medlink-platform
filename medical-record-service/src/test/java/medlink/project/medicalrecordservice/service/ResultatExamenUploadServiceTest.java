@@ -1,5 +1,6 @@
 package medlink.project.medicalrecordservice.service;
 
+import medlink.grpc.auth.v1.AuthGrpcServiceGrpc;
 import medlink.project.medicalrecordservice.security.authorization.AuthenticatedUserService;
 import medlink.project.medicalrecordservice.security.authorization.MedicalRecordAccessService;
 import medlink.project.medicalrecordservice.dto.ResultatExamenDto;
@@ -61,6 +62,8 @@ class ResultatExamenUploadServiceTest {
     private AuthenticatedUserService authenticatedUserService;
     @Mock
     private MedicalRecordAccessService accessService;
+    @Mock
+    private AuthGrpcServiceGrpc.AuthGrpcServiceBlockingStub authStub;
 
     private ResultatExamenServiceImpl service;
 
@@ -76,7 +79,8 @@ class ResultatExamenUploadServiceTest {
                 objectStorageService,
                 persistenceService,
                 authenticatedUserService,
-                accessService
+                accessService,
+                authStub
         );
     }
 

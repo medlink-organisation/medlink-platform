@@ -1,5 +1,6 @@
 package medlink.project.medicalrecordservice.service;
 
+import medlink.grpc.auth.v1.AuthGrpcServiceGrpc;
 import medlink.project.medicalrecordservice.entities.DocumentMedical;
 import medlink.project.medicalrecordservice.entities.DossierMedical;
 import medlink.project.medicalrecordservice.entities.ResultatExamen;
@@ -77,7 +78,8 @@ class MedicalDeletionPolicyTest {
                 mock(ObjectStorageService.class),
                 mock(ResultatExamenPersistenceService.class),
                 mock(AuthenticatedUserService.class),
-                mock(MedicalRecordAccessService.class)
+                mock(MedicalRecordAccessService.class),
+                mock(AuthGrpcServiceGrpc.AuthGrpcServiceBlockingStub.class)
         );
 
         assertThrows(BusinessValidationException.class, () -> service.delete(examenId));
